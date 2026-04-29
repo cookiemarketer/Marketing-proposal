@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>광고 제안서 제작 툴</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0d0d;
+  --surface:#161616;
+  --surface2:#1f1f1f;
+  --border:#2a2a2a;
+  --accent:#e8ff4a;
+  --accent2:#ff6b35;
+  --text:#f0f0f0;
+  --muted:#888;
+  --radius:10px;
+}
+body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-serif;min-height:100vh;font-size:14px}
+h1{font-family:'Bebas Neue',sans-serif;font-size:2.2rem;letter-spacing:2px;color:var(--accent)}
+.header{padding:2rem 2.5rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.header-sub{font-size:12px;color:var(--muted);margin-top:4px}
+.layout{display:flex;height:calc(100vh - 82px)}
+.sidebar{width:200px;flex-shrink:0;border-right:1px solid var(--border);padding:1.5rem 0}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 1.5rem;cursor:pointer;color:var(--muted);font-size:13px;transition:all .15s;border-left:3px solid transparent}
+.nav-item:hover{color:var(--text);background:var(--surface2)}
+.nav-item.active{color:var(--accent);border-left-color:var(--accent);background:rgba(232,255,74,0.05)}
+.nav-icon{width:20px;text-align:center;font-size:14px}
+.main{flex:1;overflow-y:auto;padding:2rem 2.5rem}
+.panel{display:none}.panel.active{display:block}
+.section-head{margin-bottom:1.5rem}
+.section-head h2{font-size:18px;font-weight:700;margin-bottom:4px}
+.section-head p{font-size:12px;color:var(--muted);line-height:1.6}
+
+/* Form */
+label{font-size:11px;color:var(--muted);display:block;margin-bottom:5px;margin-top:14px;text-transform:uppercase;letter-spacing:.5px}
+input,select,textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-family:'Noto Sans KR',sans-serif;font-size:13px;padding:9px 12px;outline:none;transition:border .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+textarea{height:80px;resize:vertical}
+select option{background:#1f1f1f}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+
+/* Buttons */
+.btn{padding:9px 18px;border-radius:var(--radius);font-size:13px;font-family:'Noto Sans KR',sans-serif;cursor:pointer;transition:all .15s;border:1px solid var(--border);color:var(--text);background:transparent}
+.btn:hover{border-color:var(--muted)}
+.btn-accent{background:var(--accent);color:#0d0d0d;border-color:var(--accent);font-weight:700}
+.btn-accent:hover{opacity:.9}
+.btn-group{display:flex;gap:8px;margin-top:1rem}
+
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;margin-bottom:12px}
+.card-title{font-size:13px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.card-accent{border-left:3px solid var(--accent)}
+.card-orange{border-left:3px solid var(--accent2)}
+
+/* Badges */
+.badge{display:inline-block;font-size:11px;padding:3px 8px;border-radius:20px;margin:2px;background:var(--surface2);border:1px solid var(--border);color:var(--muted)}
+.badge-y{background:rgba(232,255,74,.12);border-color:rgba(232,255,74,.3);color:var(--accent)}
+.badge-o{background:rgba(255,107,53,.12);border-color:rgba(255,107,53,.3);color:var(--accent2)}
+
+/* Steps */
+.step{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+.step-num{width:22px;height:22px;min-width:22px;border-radius:50%;background:var(--accent);color:#0d0d0d;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;margin-top:1px}
+
+/* Metrics */
+.metrics-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.metric{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;text-align:center}
+.metric-val{font-size:20px;font-weight:700;color:var(--accent);margin-bottom:3px}
+.metric-lbl{font-size:11px;color:var(--muted)}
+.metrics-grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+
+/* Chips */
+.chip-group{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{padding:6px 14px;border-radius:20px;font-size:12px;border:1px solid var(--border);cursor:pointer;background:transparent;color:var(--muted);font-family:'Noto Sans KR',sans-serif;transition:all .15s}
+.chip:hover{border-color:var(--muted);color:var(--text)}
+.chip.active{background:var(--accent);color:#0d0d0d;border-color:var(--accent);font-weight:700}
+
+/* Competitor */
+.comp-card{padding:1rem 1.25rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;border-left:3px solid}
+.comp-name{font-size:13px;font-weight:700;margin-bottom:3px}
+.comp-strategy{font-size:12px;color:var(--accent2);margin-bottom:6px}
+.comp-desc{font-size:12px;color:var(--muted);line-height:1.7}
+
+/* Media bar */
+.media-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.media-item:last-child{border-bottom:none}
+.media-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.media-info{flex:1}
+.media-name{font-size:13px;font-weight:500;margin-bottom:2px}
+.media-desc{font-size:11px;color:var(--muted)}
+.media-pct{font-size:12px;color:var(--accent);font-weight:700;min-width:36px;text-align:right}
+.bar-wrap{height:4px;background:var(--surface2);border-radius:2px;margin-top:4px;overflow:hidden}
+.bar-fill{height:4px;border-radius:2px;transition:width .6s ease}
+
+/* Flow */
+.flow-box{background:var(--surface2);border-radius:var(--radius);padding:12px 16px;margin-top:12px}
+.flow-title{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.flow-step{font-size:12px;color:var(--text);margin:3px 0;padding-left:16px;position:relative}
+.flow-step::before{content:"→";position:absolute;left:0;color:var(--accent)}
+.tip-box{font-size:12px;color:var(--muted);border-top:1px solid var(--border);margin-top:10px;padding-top:10px}
+.tip-box span{color:var(--accent)}
+
+/* Output */
+.output-box{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;font-size:13px;line-height:1.9;white-space:pre-wrap;color:var(--text);min-height:200px}
+
+/* Loading */
+.loading{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;padding:1rem 0}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:blink 1s infinite}
+.dot:nth-child(2){animation-delay:.2s}
+.dot:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}
+
+/* Divider */
+hr{border:none;border-top:1px solid var(--border);margin:1.5rem 0}
+
+/* Tag pill */
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:4px;margin:2px;background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+/* Notice */
+.notice{background:rgba(232,255,74,.07);border:1px solid rgba(232,255,74,.2);border-radius:var(--radius);padding:10px 14px;font-size:12px;color:var(--accent);margin-bottom:1rem}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>AD PROPOSAL TOOL</h1>
+    <div class="header-sub">광고 대행사 제안서 자동 제작 시스템</div>
+  </div>
+  <div style="font-size:11px;color:var(--muted);text-align:right">v1.0 &nbsp;|&nbsp; 광고 전략 설계 툴</div>
+</div>
+
+<div class="layout">
+  <nav class="sidebar">
+    <div class="nav-item active" onclick="nav('template')"><span class="nav-icon">📋</span>업종 템플릿</div>
+    <div class="nav-item" onclick="nav('competitor')"><span class="nav-icon">🔍</span>경쟁사 분석</div>
+    <div class="nav-item" onclick="nav('media')"><span class="nav-icon">📡</span>매체 설계</div>
+    <div class="nav-item" onclick="nav('forecast')"><span class="nav-icon">📊</span>성과 예측</div>
+  </nav>
+
+  <main class="main">
+
+    <!-- 1. 업종 템플릿 -->
+    <div id="panel-template" class="panel active">
+      <div class="section-head">
+        <h2>업종 템플릿 선택</h2>
+        <p>업종을 선택하면 최적화된 제안서 구조와 광고 전략이 자동 적용됩니다.</p>
+      </div>
+      <div class="row2">
+        <div>
+          <label>업종 선택</label>
+          <select id="industry" onchange="applyTemplate()">
+            <option value="">-- 업종을 선택하세요 --</option>
+            <option value="cosmetics">화장품 / 뷰티</option>
+            <option value="baby">육아용품 / 유아교육</option>
+            <option value="food">식품 / 건강기능식품</option>
+            <option value="fitness">헬스 / 피트니스</option>
+            <option value="interior">인테리어 / 가구</option>
+            <option value="edu">교육 / 학원</option>
+            <option value="hospital">병원 / 의원</option>
+            <option value="finance">금융 / 보험</option>
+          </select>
+        </div>
+        <div>
+          <label>브랜드명</label>
+          <input type="text" id="brand" placeholder="예: 루나 스킨케어">
+        </div>
+      </div>
+      <div class="row2">
+        <div>
+          <label>핵심 제품 / 서비스</label>
+          <input type="text" id="product" placeholder="예: 수분크림 신제품">
+        </div>
+        <div>
+          <label>타깃 고객</label>
+          <input type="text" id="target" placeholder="예: 20~35세 피부 고민 여성">
+        </div>
+      </div>
+      <div class="row2">
+        <div>
+          <label>캠페인 기간</label>
+          <input type="text" id="period" placeholder="예: 2025년 7월~9월">
+        </div>
+        <div>
+          <label>월 광고 예산 (만원)</label>
+          <input type="number" id="budget-main" placeholder="예: 500">
+        </div>
+      </div>
+      <div id="template-out" style="margin-top:1.5rem"></div>
+    </div>
+
+    <!-- 2. 경쟁사 분석 -->
+    <div id="panel-competitor" class="panel">
+      <div class="section-head">
+        <h2>경쟁사 광고 전략 분석</h2>
+        <p>업종별 주요 경쟁사의 광고 운영 방식과 차별화 포인트를 확인하세요.</p>
+      </div>
+      <label>업종 선택</label>
+      <select id="comp-ind" onchange="showComp()">
+        <option value="">-- 업종 선택 --</option>
+        <option value="cosmetics">화장품 / 뷰티</option>
+        <option value="baby">육아용품 / 유아교육</option>
+        <option value="food">식품 / 건강기능식품</option>
+        <option value="fitness">헬스 / 피트니스</option>
+        <option value="interior">인테리어 / 가구</option>
+        <option value="edu">교육 / 학원</option>
+        <option value="hospital">병원 / 의원</option>
+        <option value="finance">금융 / 보험</option>
+      </select>
+      <div id="comp-out" style="margin-top:1.5rem"></div>
+
+      <!-- 경쟁사 직접 입력 + AI 분석 -->
+      <div style="margin-top:1.5rem;background:#0a0d1a;border:1px solid rgba(100,150,255,.25);border-radius:var(--radius);padding:16px">
+        <div style="font-size:13px;color:#7ba7ff;font-weight:700;margin-bottom:6px">🔍 경쟁사 직접 입력 → AI 광고 전략 분석</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:14px;line-height:1.8">
+          경쟁사 이름을 입력하면 <strong style="color:#f0f0f0">분석 프롬프트를 자동 생성</strong>합니다.<br>
+          복사 후 <a href="https://claude.ai" target="_blank" style="color:#7ba7ff;text-decoration:underline">claude.ai</a> 또는 <a href="https://chatgpt.com" target="_blank" style="color:#7ba7ff;text-decoration:underline">chatgpt.com</a>에 붙여넣으면 바로 분석 결과를 받을 수 있습니다.
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px">
+          <div>
+            <label style="margin-top:0">경쟁사 1</label>
+            <input type="text" id="comp-input-1" placeholder="예: 아모레퍼시픽">
+          </div>
+          <div>
+            <label style="margin-top:0">경쟁사 2 (선택)</label>
+            <input type="text" id="comp-input-2" placeholder="예: LG생활건강">
+          </div>
+          <div>
+            <label style="margin-top:0">경쟁사 3 (선택)</label>
+            <input type="text" id="comp-input-3" placeholder="예: 토니모리">
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px">
+          <select id="comp-industry-ai" style="flex:1">
+            <option value="">업종 선택 (선택사항)</option>
+            <option value="화장품/뷰티">화장품 / 뷰티</option>
+            <option value="육아용품">육아용품 / 유아교육</option>
+            <option value="식품/건강기능식품">식품 / 건강기능식품</option>
+            <option value="헬스/피트니스">헬스 / 피트니스</option>
+            <option value="인테리어/가구">인테리어 / 가구</option>
+            <option value="교육/학원">교육 / 학원</option>
+            <option value="병원/의원">병원 / 의원</option>
+            <option value="금융/보험">금융 / 보험</option>
+          </select>
+          <button onclick="genCompPrompt()" style="white-space:nowrap;padding:9px 18px;font-size:13px;background:#7ba7ff;color:#0d0d0d;border:none;border-radius:var(--radius);cursor:pointer;font-weight:700;font-family:'Noto Sans KR',sans-serif">프롬프트 생성 →</button>
+        </div>
+
+        <div id="comp-ai-out" style="margin-top:0"></div>
+      </div>
+    </div>
+
+    <!-- 3. 매체 설계 -->
+    <div id="panel-media" class="panel">
+      <div class="section-head">
+        <h2>매체 믹스 설계</h2>
+        <p>광고 목표를 선택하면 최적 매체 조합과 운영 플로우를 자동으로 추천합니다.</p>
+      </div>
+      <label>광고 목표 (복수 선택 가능)</label>
+      <div class="chip-group" id="goal-chips">
+        <button class="chip" onclick="toggleGoal(this,'sales')">매출 증대</button>
+        <button class="chip" onclick="toggleGoal(this,'db')">DB 수집</button>
+        <button class="chip" onclick="toggleGoal(this,'branding')">브랜딩 / 인지도</button>
+        <button class="chip" onclick="toggleGoal(this,'app')">앱 설치</button>
+        <button class="chip" onclick="toggleGoal(this,'retarget')">리타겟 / 재구매</button>
+      </div>
+      <div class="row2" style="margin-top:4px">
+        <div>
+          <label>예산 규모</label>
+          <select id="budget-scale">
+            <option value="small">소규모 — 월 300만원 이하</option>
+            <option value="mid">중간 — 월 300~1,000만원</option>
+            <option value="large">대규모 — 월 1,000만원 이상</option>
+          </select>
+        </div>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-accent" onclick="recMedia()">매체 추천 받기 →</button>
+      </div>
+      <div id="media-out" style="margin-top:1.5rem"></div>
+    </div>
+
+    <!-- 4. 성과 예측 -->
+    <div id="panel-forecast" class="panel">
+      <div class="section-head">
+        <h2>광고 성과 예측</h2>
+        <p>예산과 매체를 입력하면 업종 평균 벤치마크 기반으로 예상 성과를 시뮬레이션합니다.</p>
+      </div>
+      <div class="row2">
+        <div>
+          <label>월 광고 예산 (만원)</label>
+          <input type="number" id="fc-budget" placeholder="예: 500" oninput="calcFC()">
+        </div>
+        <div>
+          <label>주요 매체</label>
+          <select id="fc-media" onchange="calcFC()">
+            <option value="search">네이버 검색광고</option>
+            <option value="meta">메타 (인스타/페이스북)</option>
+            <option value="youtube">유튜브 광고</option>
+            <option value="gfa">네이버 GFA</option>
+            <option value="kakao">카카오 광고</option>
+            <option value="mix">혼합 (검색+SNS)</option>
+          </select>
+        </div>
+      </div>
+      <div class="row2">
+        <div>
+          <label>평균 상품 단가 (원)</label>
+          <input type="number" id="fc-price" placeholder="예: 35000" oninput="calcFC()">
+        </div>
+        <div>
+          <label>업종</label>
+          <select id="fc-cat" onchange="calcFC()">
+            <option value="cosmetics">화장품</option>
+            <option value="baby">육아용품</option>
+            <option value="food">식품/건강</option>
+            <option value="fitness">헬스/피트니스</option>
+            <option value="edu">교육</option>
+            <option value="hospital">병원</option>
+            <option value="other">기타</option>
+          </select>
+        </div>
+      </div>
+      <div id="fc-out" style="margin-top:1.5rem"></div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+const T={
+  cosmetics:{name:"화장품 / 뷰티",color:"#e8a4c8",strategy:"피부 고민(트러블·건조·모공) 키워드 검색 선점 → 체험단 UGC 후기 확산 → 리타겟 구매 전환",keywords:["피부 고민 해결","Before/After 후기","성분 스토리텔링","인플루언서 리뷰","시즌 기획전"],structure:["1. 스킨케어 시장 현황 & 트렌드","2. 타깃 고객 페르소나 (피부 고민 유형별)","3. 광고 목표 및 KPI 설정","4. 크리에이티브 방향 (Before/After, 성분 강조)","5. 매체 믹스 플랜","6. 예산 배분 & 예상 성과","7. 체험단·인플루언서 연계 전략","8. 월별 운영 로드맵"],points:["피부 고민 키워드 세분화","UGC 후기 콘텐츠 활용","시즌별 기획전 연계"]},
+  baby:{name:"육아용품 / 유아교육",color:"#7ab8f5",strategy:"맘카페·육아 커뮤니티 바이럴 → 안전성·편의성 소재 콘텐츠 → 체험 후기 기반 전환 광고",keywords:["육아 편의성 강조","안전 성분/인증","실제 부모 후기","0~7세 발달 단계별","맘카페 타겟"],structure:["1. 육아용품 시장 현황","2. 주 타깃: 영유아 부모 페르소나","3. KPI (후기 수집/구매 전환)","4. 안전성·편의성 중심 크리에이티브","5. 매체 믹스 (메타+맘카페+검색)","6. 예산 배분 & 예상 성과","7. 후기 캠페인 운영 방안","8. 월별 로드맵"],points:["안전 인증 소재 강조","맘카페 타겟 광고","발달단계별 세분화"]},
+  food:{name:"식품 / 건강기능식품",color:"#7ec89a",strategy:"건강 키워드 검색 선점 → 건강 콘텐츠 유입 → 구독/정기배송 전환",keywords:["건강 효능 스토리","원료·성분 투명성","구독 모델 유도","시즌성 프로모션","체험단 & 리뷰"],structure:["1. 건강기능식품 시장 분석","2. 타깃 페르소나 (건강 관심도별)","3. KPI 설정","4. 원료·효능 강조 크리에이티브","5. 매체 믹스 플랜","6. 예산 & 예상 성과","7. 정기배송 유도 전략","8. 월별 로드맵"],points:["효능 키워드 검색 선점","원료 스토리텔링","정기배송 전환 유도"]},
+  fitness:{name:"헬스 / 피트니스",color:"#f5a623",strategy:"변신 스토리 SNS 바이럴 → 무료 체험/챌린지 DB 수집 → 멤버십 전환",keywords:["변화 스토리 Before/After","챌린지 참여 유도","전문가 추천","멤버십 유도","SNS 바이럴"],structure:["1. 피트니스 시장 현황","2. 타깃 페르소나","3. KPI","4. 변화 스토리 크리에이티브","5. 매체 믹스","6. 예산 & 성과","7. 챌린지·이벤트 운영","8. 로드맵"],points:["변신 스토리 콘텐츠","챌린지 캠페인","무료 체험 DB 수집"]},
+  interior:{name:"인테리어 / 가구",color:"#b0a090",strategy:"라이프스타일 비주얼 콘텐츠 노출 → 시공 사례 탐색 → 상담 DB 수집",keywords:["라이프스타일 이미지","시공 사례 포트폴리오","고객 후기 & 평점","상담 신청 유도","시즌 특가"],structure:["1. 인테리어 시장 분석","2. 타깃 페르소나","3. KPI","4. 비주얼 중심 크리에이티브","5. 매체 믹스","6. 예산 & 성과","7. 상담 전환 전략","8. 로드맵"],points:["시공 전후 비주얼 강조","상담 DB 수집 퍼널","유튜브·핀터레스트 활용"]},
+  edu:{name:"교육 / 학원",color:"#a78bfa",strategy:"지역+학년 타겟 검색 → 성적 향상 사례 콘텐츠 → 무료체험 DB 수집",keywords:["성적 향상 사례","학부모 불안 해소","무료 체험 유도","지역 타겟","수강후기"],structure:["1. 교육 시장 현황","2. 타깃 (학부모/학생) 페르소나","3. KPI","4. 성과 중심 크리에이티브","5. 매체 믹스","6. 예산 & 성과","7. 무료체험 운영 전략","8. 로드맵"],points:["지역 타겟 광고","성적 향상 후기 활용","무료 체험 DB 수집"]},
+  hospital:{name:"병원 / 의원",color:"#4ec9a0",strategy:"증상 키워드 검색 → 전문성 콘텐츠 신뢰 형성 → 상담/예약 전환",keywords:["증상/질환 키워드","전문의 신뢰도","내원 후기","비용 투명성","온라인 상담"],structure:["1. 의료 광고 규정 안내","2. 타깃 환자 페르소나","3. KPI","4. 전문성·신뢰도 크리에이티브","5. 매체 믹스","6. 예산 & 성과","7. 상담 예약 전환 전략","8. 로드맵"],points:["증상 키워드 세분화","전문의 신뢰 콘텐츠","상담 예약 전환 UX"]},
+  finance:{name:"금융 / 보험",color:"#5b9cf6",strategy:"관심 키워드 검색 선점 → 혜택 비교 콘텐츠 유입 → 설계사 상담 DB 수집",keywords:["불안 해소 소구","수익률/보장 강조","전문가 추천","설계사 DB 수집","리타겟팅"],structure:["1. 금융 시장 현황","2. 타깃 페르소나 (연령/자산별)","3. KPI","4. 혜택 강조 크리에이티브","5. 매체 믹스","6. 예산 & 성과","7. DB 수집 전략","8. 로드맵"],points:["혜택 비교 콘텐츠","불안 해소 소구","설계사 DB 수집 퍼널"]}
+};
+
+const C={
+  cosmetics:[
+    {name:"아모레퍼시픽 (설화수·라네즈·이니스프리)",strategy:"유튜브 장편 콘텐츠 + 검색광고 병행",desc:"설화수는 고가 브랜딩 중심 유튜브 장편 콘텐츠, 라네즈·이니스프리는 인스타 릴스와 뷰티 크리에이터 협업으로 성분·효능 스토리 확산. 검색광고는 브랜드 키워드 방어 중심.",color:"#e8a4c8",tags:["유튜브","검색","인플루언서"]},
+    {name:"LG생활건강 (더후·오휘·CNP)",strategy:"인스타 릴스 + 시즌 기획전 SNS 집중",desc:"더후는 한방 성분 프리미엄 스토리로 유튜브·인스타 집중, 오휘는 피부과학 소재 콘텐츠 운영. 시즌별 한정판 기획전 SNS 집중으로 빠른 전환 추구.",color:"#a78bfa",tags:["메타","릴스","시즌기획"]},
+    {name:"토니모리·클리오·롬앤 (D2C 중소 뷰티)",strategy:"네이버 쇼핑 + 체험단 리뷰 마케팅",desc:"네이버 쇼핑광고·스마트스토어 최적화 + 뷰티 체험단 후기 대량 생성으로 전환율 극대화. 올리브영 온라인 노출과 병행해 소규모 예산으로 CPA 효율 집중.",color:"#7ec89a",tags:["네이버쇼핑","체험단","올리브영"]}
+  ],
+  baby:[
+    {name:"보령메디앙스 (아이누리·보령아이)",strategy:"맘카페 배너 + 검색광고",desc:"맘카페(맘스홀릭·네이버 카페) 배너 광고 집중. 임신·육아 커뮤니티에서 안전 인증 소재 강조로 신뢰 형성. 출산 시즌 검색광고 병행.",color:"#7ab8f5",tags:["맘카페","검색","안전인증"]},
+    {name:"아가방앤컴퍼니·페이퍼프라이",strategy:"유튜브 육아 채널 협업",desc:"육아 유튜버(슈퍼맘, 육아 브이로그 채널)와 장기 협업 콘텐츠로 브랜드 인지도 유지. 제품 체험 영상 중심. 고관여 구매 특성상 브랜딩 우선.",color:"#e8a4c8",tags:["유튜브","인플루언서","체험"]},
+    {name:"마마앤아이·뮤즐리(신생 D2C 육아)",strategy:"인스타그램 + 체험단 CPA 운영",desc:"인스타 릴스 짧은 영상과 체험단 후기로 빠른 확산. 친환경·유기농 소재 강조로 프리미엄 포지셔닝. CPA 효율 중심 퍼포먼스 운영.",color:"#f5a623",tags:["인스타","체험단","친환경"]}
+  ],
+  food:[
+    {name:"CJ웰케어 (얼티브·리턴업)",strategy:"TV + 유튜브 + 검색 전방위",desc:"CJ 그룹 자원으로 TV 인지도 확보 후 검색·디지털로 전환 유도. 유명인 모델(배우·운동선수) 활용으로 신뢰 형성. 홈쇼핑 연계 병행.",color:"#7ec89a",tags:["유튜브","검색","TV"]},
+    {name:"정관장·노바렉스",strategy:"홈쇼핑 + 메타/카카오 리타겟",desc:"홈쇼핑 방송으로 초기 인지도·구매 확보 후 메타·카카오 리타겟으로 재구매 유도. 건강 고민별 세분화 광고로 구독 모델 전환 집중.",color:"#a78bfa",tags:["홈쇼핑","리타겟","구독"]},
+    {name:"마켓컬리·오늘의집 입점 식품 브랜드",strategy:"메타 퍼포먼스 + 체험단",desc:"인스타·페이스북 CPA 광고 집중. 컬리·쿠팡 리뷰 체험단으로 초기 후기 확보 후 광고 확장. 효능 소재 A/B 테스트로 ROAS 최적화.",color:"#5b9cf6",tags:["메타","CPA","체험단"]}
+  ],
+  fitness:[
+    {name:"다이어트신·스포애니·에이블짐",strategy:"지역 검색 + 오프라인 연계",desc:"네이버 지역 검색 + 카카오맵 노출 집중. '내 주변 헬스장' 키워드 선점. 이벤트 배너로 1개월 무료체험 DB 수집. 계절별(1월·여름) 프로모션 집중.",color:"#f5a623",tags:["지역검색","카카오맵","DB"]},
+    {name:"PT 전문앱 (짐박스·헬스키퍼)",strategy:"유튜브 전환 광고 + 메타 챌린지",desc:"유튜브 트루뷰 전환 광고로 앱 설치 유도. 메타 30일 챌린지 캠페인으로 바이럴 확산. 체험 후 유료 구독 전환 퍼널 최적화.",color:"#e8a4c8",tags:["유튜브","메타","앱설치"]},
+    {name:"나이키·아디다스·뮬라웨어",strategy:"인플루언서 + 쇼핑광고",desc:"운동 인플루언서(피지컬 유튜버·인스타 피트니스 계정)와 협업. 네이버·카카오 쇼핑광고로 구매 전환 극대화. 시즌 컬렉션 집중 집행.",color:"#a78bfa",tags:["인플루언서","쇼핑","전환"]}
+  ],
+  interior:[
+    {name:"한샘·현대리바트",strategy:"유튜브·인스타 라이프스타일 브랜딩",desc:"라이프스타일 비주얼 콘텐츠 유튜브·인스타 집중. 인테리어 유튜버(자취방 꾸미기, 집 공개) 협업. 시공 포트폴리오 중심 브랜딩. 대규모 예산으로 전방위 집행.",color:"#b0a090",tags:["유튜브","인스타","브랜딩"]},
+    {name:"이케아·일룸",strategy:"검색 + 쇼핑광고 + 시즌 특가",desc:"가구 제품 키워드 검색 및 쇼핑광고 대규모 운영. '이사 시즌(3~4월, 9~10월)' 배너 집중. 오프라인 방문 유도 연계 캠페인.",color:"#f5a623",tags:["검색","쇼핑","시즌특가"]},
+    {name:"오늘의집·집닥",strategy:"네이버 플레이스 + 블로그 DB 수집",desc:"오늘의집 앱 내 광고 + 네이버 플레이스 최적화 병행. 시공 전후 블로그 콘텐츠로 DB 수집. 인테리어 견적 신청 전환 집중.",color:"#7ec89a",tags:["플레이스","블로그","DB"]}
+  ],
+  edu:[
+    {name:"대성·종로·메가스터디학원",strategy:"지역 검색 + 맘카페 배너",desc:"지역+학년 타겟 검색광고. 맘카페(맘스홀릭·네이버 카페) 배너로 학부모 직접 타겟. 수능·내신 시즌 예산 집중 투입. 합격 후기 소재 집중 활용.",color:"#a78bfa",tags:["지역검색","맘카페","학부모"]},
+    {name:"클래스101·탈잉·패스트캠퍼스",strategy:"유튜브 콘텐츠 + 메타 앱 설치",desc:"유튜브 성공 사례 스토리 콘텐츠 + 메타 앱 설치 광고 집중. 무료 체험·맛보기 강의 전환 퍼널 최적화. 직장인 타겟 퇴근 시간대 집중 집행.",color:"#5b9cf6",tags:["유튜브","메타","앱설치"]},
+    {name:"눈높이·빨간펜·웅진씽크빅",strategy:"네이버 플레이스 + 후기 관리",desc:"방문 학습 지역 매핑 네이버 플레이스 최적화. 학부모 후기 관리로 신뢰 형성. 카카오톡 채널 친구 추가로 상담 DB 전환.",color:"#7ec89a",tags:["플레이스","카카오채널","후기"]}
+  ],
+  hospital:[
+    {name:"바노바기·ID병원·THE성형외과",strategy:"검색 대규모 + 유튜브 전후 콘텐츠",desc:"시술별(쌍꺼풀·코·윤곽) 키워드 검색 대규모 운영. 유튜브 시술 전후 스토리·의사 인터뷰로 신뢰 형성. 외국인 환자 타겟 글로벌 캠페인 병행.",color:"#4ec9a0",tags:["검색","유튜브","전후"]},
+    {name:"리더스피부과·아름다운나라피부과",strategy:"인스타 타겟 + 지역 검색",desc:"인스타 피부 고민(여드름·모공·색소) 타겟 광고. 지역+시술명 검색으로 내원 유도. 리뷰 이벤트로 후기 콘텐츠 확보.",color:"#e8a4c8",tags:["인스타","지역검색","내원"]},
+    {name:"나누리병원·힘찬병원",strategy:"네이버 플레이스 + 의학 정보 블로그",desc:"플레이스 최적화와 증상별 의학 정보 블로그로 검색 유입 및 신뢰 확보. '무릎 통증', '허리 디스크' 등 증상 키워드 SEO 집중.",color:"#a78bfa",tags:["플레이스","블로그","검색"]}
+  ],
+  finance:[
+    {name:"삼성화재·KB손보·메리츠화재",strategy:"TV + 유튜브 + 검색 전방위",desc:"대규모 예산으로 TV·유튜브 인지도 광고 후 검색으로 전환. 유명인 모델 활용. 보험료 계산기 랜딩으로 설계사 DB 수집 퍼널 병행.",color:"#5b9cf6",tags:["TV","유튜브","검색"]},
+    {name:"카카오페이·토스·뱅크샐러드",strategy:"메타 앱 설치 + 혜택 강조 CPA",desc:"메타 CPA 광고로 앱 설치 집중. '00만원 캐시백', '이자율 0%' 혜택 강조 단기 캠페인 반복. 카카오·네이버 플랫폼 내 네이티브 광고.",color:"#a78bfa",tags:["메타","앱설치","혜택강조"]},
+    {name:"GA·법인보험 설계사",strategy:"카카오 타겟 + DB 수집 퍼널",desc:"카카오 타겟광고(연령·자산 기준) + 전용 랜딩페이지로 상담 DB 수집 집중. '무료 보험 진단' 소재로 CPL 최소화. 카카오채널 친구 추가 연계.",color:"#7ec89a",tags:["카카오","DB","랜딩"]}
+  ]
+};
+
+const MP={
+  sales:{title:"매출 증대",media:[{n:"네이버 검색광고",i:"N",bg:"#03C75A",pct:35,desc:"구매 의향 높은 키워드 직접 공략"},{n:"네이버 GFA",i:"G",bg:"#03C75A",pct:25,desc:"쇼핑몰·콘텐츠 지면 노출로 구매 유도"},{n:"메타 리타겟",i:"M",bg:"#1877F2",pct:25,desc:"장바구니/방문자 재타겟으로 전환 극대화"},{n:"카카오 모먼트",i:"K",bg:"#FEE500",pct:15,desc:"카카오 생태계 내 구매 전환 광고"}],flow:["검색 유입 → 상품 상세 랜딩","GFA 재노출 → 장바구니 유도","리타겟 → 결제 전환"],tip:"검색 + 리타겟 이중 구조로 구매 퍼널 전체 커버"},
+  db:{title:"DB 수집",media:[{n:"메타 리드광고",i:"M",bg:"#1877F2",pct:40,desc:"인스타/페이스북 리드 폼으로 DB 직접 수집"},{n:"랜딩페이지 연동",i:"L",bg:"#a78bfa",pct:30,desc:"전환 최적화 랜딩 + 카카오채널 연결"},{n:"카카오 비즈보드",i:"K",bg:"#FEE500",pct:20,desc:"카카오 내 신규 DB 확보"},{n:"유튜브 트루뷰",i:"Y",bg:"#FF0000",pct:10,desc:"관심 타겟 노출 후 랜딩 유도"}],flow:["SNS 광고 노출 → 리드폼 작성","랜딩페이지 유입 → 신청 전환","카카오채널 친구 추가 → 재마케팅"],tip:"리드폼 최적화 + 랜딩 A/B 테스트로 CPL 최소화"},
+  branding:{title:"브랜딩 / 인지도",media:[{n:"유튜브 광고",i:"Y",bg:"#FF0000",pct:40,desc:"스킵 전 6초~30초 브랜드 스토리 노출"},{n:"인스타그램 피드",i:"I",bg:"#E1306C",pct:35,desc:"비주얼 강조 피드/릴스로 브랜드 이미지 구축"},{n:"네이버 브랜드검색",i:"N",bg:"#03C75A",pct:15,desc:"브랜드 검색 시 상단 노출 독점"},{n:"카카오 디스플레이",i:"K",bg:"#FEE500",pct:10,desc:"광범위 노출로 인지도 확대"}],flow:["유튜브/인스타 노출 → 브랜드 인지","브랜드 검색 유입 → 공식몰 방문","SNS 팔로워 증대 → 팬덤 형성"],tip:"일관된 비주얼 아이덴티티 + 반복 노출 전략"},
+  app:{title:"앱 설치 / 유입",media:[{n:"메타 앱설치 광고",i:"M",bg:"#1877F2",pct:40,desc:"앱스토어 직접 연결 CPI 최적화"},{n:"유튜브 앱캠페인",i:"Y",bg:"#FF0000",pct:30,desc:"구글 UAC로 앱 설치 자동 최적화"},{n:"카카오 앱설치",i:"K",bg:"#FEE500",pct:20,desc:"카카오 생태계 내 앱 설치 유도"},{n:"애플 서치애즈",i:"A",bg:"#555",pct:10,desc:"앱스토어 검색 상단 노출"}],flow:["광고 노출 → 앱스토어 이동","앱 설치 완료 → 첫 실행 유도","푸시/리인게이지먼트로 활성화"],tip:"설치 후 D1/D7 리텐션 캠페인 병행 필수"},
+  retarget:{title:"리타겟 / 재구매",media:[{n:"메타 리타겟",i:"M",bg:"#1877F2",pct:35,desc:"방문자/장바구니 이탈 대상 재노출"},{n:"카카오 알림톡",i:"K",bg:"#FEE500",pct:30,desc:"기존 고객 대상 맞춤 재구매 유도"},{n:"네이버 GFA 리타겟",i:"N",bg:"#03C75A",pct:20,desc:"쇼핑 검색 이후 재노출로 구매 완결"},{n:"CRM 이메일",i:"E",bg:"#666",pct:15,desc:"구매 고객 세그먼트별 개인화 메시지"}],flow:["방문 데이터 수집 → 세그먼트 분류","세그먼트별 맞춤 소재 노출","구매 완결 → CRM 재구매 유도"],tip:"오디언스 세그먼트 세분화 + 소재 피로도 관리"}
+};
+
+const BM={
+  cosmetics:{ctr:{search:3.2,meta:1.8,youtube:0.8,gfa:0.6,kakao:1.2,mix:2.0},cvr:{search:3.5,meta:2.2,youtube:1.0,gfa:1.8,kakao:2.0,mix:2.8},cpc:{search:400,meta:300,youtube:80,gfa:200,kakao:350,mix:320}},
+  baby:{ctr:{search:2.8,meta:2.0,youtube:0.9,gfa:0.7,kakao:1.4,mix:2.2},cvr:{search:3.0,meta:2.5,youtube:1.2,gfa:2.0,kakao:2.2,mix:2.6},cpc:{search:350,meta:280,youtube:70,gfa:180,kakao:300,mix:290}},
+  food:{ctr:{search:3.5,meta:2.2,youtube:1.0,gfa:0.8,kakao:1.6,mix:2.4},cvr:{search:4.0,meta:2.8,youtube:1.5,gfa:2.2,kakao:2.5,mix:3.0},cpc:{search:300,meta:250,youtube:60,gfa:160,kakao:280,mix:260}},
+  fitness:{ctr:{search:3.0,meta:2.5,youtube:1.2,gfa:0.9,kakao:1.8,mix:2.5},cvr:{search:2.5,meta:3.0,youtube:1.8,gfa:1.5,kakao:2.0,mix:2.7},cpc:{search:500,meta:350,youtube:90,gfa:220,kakao:400,mix:380}},
+  edu:{ctr:{search:2.5,meta:1.8,youtube:0.7,gfa:0.6,kakao:1.2,mix:1.8},cvr:{search:2.0,meta:2.0,youtube:1.0,gfa:1.5,kakao:1.8,mix:2.0},cpc:{search:600,meta:400,youtube:100,gfa:250,kakao:450,mix:450}},
+  hospital:{ctr:{search:3.8,meta:2.0,youtube:0.9,gfa:0.8,kakao:1.5,mix:2.5},cvr:{search:2.2,meta:1.8,youtube:0.8,gfa:1.2,kakao:1.5,mix:2.0},cpc:{search:800,meta:500,youtube:120,gfa:300,kakao:550,mix:600}},
+  other:{ctr:{search:2.5,meta:1.5,youtube:0.6,gfa:0.5,kakao:1.0,mix:1.8},cvr:{search:2.0,meta:1.8,youtube:0.8,gfa:1.2,kakao:1.5,mix:1.9},cpc:{search:400,meta:300,youtube:80,gfa:200,kakao:350,mix:320}}
+};
+
+let selGoals=[];
+
+function nav(id){
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(el=>el.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.getElementById('panel-'+id).classList.add('active');
+  if(id==='competitor'){
+    const v=document.getElementById('industry').value;
+    if(v){document.getElementById('comp-ind').value=v;showComp();}
+  }
+}
+
+function applyTemplate(){
+  const v=document.getElementById('industry').value;
+  if(!v){document.getElementById('template-out').innerHTML='';return;}
+  const t=T[v];
+  let html=`<div class="card card-accent">
+    <div class="card-title" style="color:${t.color}">📋 ${t.name} — 제안서 슬라이드 구조</div>
+    ${t.structure.map(s=>`<div class="step"><div class="step-num">${s[0]}</div><span style="font-size:13px">${s.slice(3)}</span></div>`).join('')}
+  </div>
+  <div class="card">
+    <div class="card-title">핵심 광고 전략</div>
+    <p style="font-size:13px;color:#bbb;line-height:1.8;margin-bottom:10px">${t.strategy}</p>
+    <div>${t.keywords.map(k=>`<span class="badge badge-y">${k}</span>`).join('')}</div>
+  </div>
+  <div class="card">
+    <div class="card-title">차별화 포인트</div>
+    <div>${t.points.map(p=>`<span class="badge badge-o">${p}</span>`).join('')}</div>
+  </div>`;
+  document.getElementById('template-out').innerHTML=html;
+}
+
+function showComp(){
+  const v=document.getElementById('comp-ind').value;
+  if(!v){document.getElementById('comp-out').innerHTML='';return;}
+  const list=C[v]||[];
+  let html=`<div style="font-size:12px;color:var(--muted);margin-bottom:12px;text-transform:uppercase;letter-spacing:.5px">주요 경쟁사 3사 전략 분석</div>`;
+  list.forEach(c=>{
+    html+=`<div class="comp-card" style="border-left-color:${c.color}">
+      <div class="comp-name">${c.name}</div>
+      <div class="comp-strategy">${c.strategy}</div>
+      <div class="comp-desc">${c.desc}</div>
+      <div style="margin-top:8px">${c.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+    </div>`;
+  });
+  html+=`<div class="card" style="margin-top:1rem;border-color:rgba(232,255,74,.2)">
+    <div class="card-title" style="color:var(--accent)">우리 브랜드 차별화 방향</div>
+    <p style="font-size:13px;color:#bbb;line-height:1.8">경쟁사가 다루지 않는 니치 키워드 공략 + UGC(사용자 후기) 기반 콘텐츠로 신뢰도 우위 확보. 퍼포먼스와 브랜딩을 균형 있게 운영하여 단기 전환과 장기 인지도를 동시에 달성합니다.</p>
+  </div>`;
+  document.getElementById('comp-out').innerHTML=html;
+}
+
+
+function toggleGoal(el,val){
+  el.classList.toggle('active');
+  if(selGoals.includes(val)) selGoals=selGoals.filter(g=>g!==val);
+  else selGoals.push(val);
+}
+
+function recMedia(){
+  if(!selGoals.length){
+    document.getElementById('media-out').innerHTML='<p style="font-size:13px;color:var(--muted)">광고 목표를 하나 이상 선택해주세요.</p>';
+    return;
+  }
+
+  const scale=document.getElementById('budget-scale').value;
+  const scaleLabel={small:'소규모 (월 300만원 이하)',mid:'중간 (월 300~1,000만원)',large:'대규모 (월 1,000만원 이상)'}[scale];
+
+  // 예산 규모별 매체 조정 데이터
+  // small: 효율 중심 1~2개 매체 집중 / mid: 2~3개 균형 / large: 전방위 멀티채널
+  const SCALE_ADJUST={
+    sales:{
+      small:{
+        media:[
+          {n:'네이버 검색광고',i:'N',bg:'#03C75A',pct:60,desc:'구매 의향 높은 키워드 집중 — 소예산은 검색 단일 집중이 ROAS 최고'},
+          {n:'메타 리타겟',i:'M',bg:'#1877F2',pct:40,desc:'방문자 재타겟으로 전환 마무리 — 소재 1~2개로 압축 운영'}
+        ],
+        flow:['검색 유입 → 상세 랜딩','메타 리타겟 → 결제 전환'],
+        tip:'소예산은 검색+리타겟 2개만 집중. 매체 분산 금지'
+      },
+      mid:{
+        media:[
+          {n:'네이버 검색광고',i:'N',bg:'#03C75A',pct:40,desc:'핵심 구매 키워드 공략'},
+          {n:'네이버 GFA',i:'G',bg:'#03C75A',pct:20,desc:'쇼핑몰·콘텐츠 지면 노출'},
+          {n:'메타 리타겟',i:'M',bg:'#1877F2',pct:25,desc:'장바구니·방문자 재타겟'},
+          {n:'카카오 모먼트',i:'K',bg:'#FEE500',pct:15,desc:'카카오 생태계 추가 전환'}
+        ],
+        flow:['검색 유입 → 상세 랜딩','GFA 재노출 → 장바구니 유도','리타겟+카카오 → 결제 전환'],
+        tip:'검색·GFA·리타겟 트리플 구조로 전환 퍼널 완성'
+      },
+      large:{
+        media:[
+          {n:'네이버 검색광고',i:'N',bg:'#03C75A',pct:30,desc:'전체 카테고리 키워드 대규모 운영'},
+          {n:'네이버 GFA',i:'G',bg:'#03C75A',pct:20,desc:'쇼핑·콘텐츠 전 지면 노출'},
+          {n:'메타 퍼포먼스',i:'M',bg:'#1877F2',pct:25,desc:'신규+리타겟 분리 운영'},
+          {n:'카카오 모먼트',i:'K',bg:'#FEE500',pct:15,desc:'카카오 전환 광고 풀운영'},
+          {n:'유튜브 광고',i:'Y',bg:'#FF0000',pct:10,desc:'브랜드 인지 동시 확보'}
+        ],
+        flow:['검색+GFA 전방위 노출','메타 신규 유입 → 리타겟 전환','카카오+유튜브 인지·전환 병행'],
+        tip:'대예산은 멀티채널로 신규 유입과 재구매 동시 공략'
+      }
+    },
+    db:{
+      small:{
+        media:[
+          {n:'메타 리드광고',i:'M',bg:'#1877F2',pct:70,desc:'인스타·페북 리드폼 — CPL 가장 저렴, 소예산 최적'},
+          {n:'카카오 채널',i:'K',bg:'#FEE500',pct:30,desc:'카카오 친구추가 → 무료 DB 재마케팅'}
+        ],
+        flow:['메타 리드폼 → DB 수집','카카오채널 → 무료 재마케팅'],
+        tip:'소예산은 메타 리드광고 단일 집중. CPL 최소화'
+      },
+      mid:{
+        media:[
+          {n:'메타 리드광고',i:'M',bg:'#1877F2',pct:40,desc:'인스타·페북 리드폼 DB 수집'},
+          {n:'랜딩페이지 연동',i:'L',bg:'#a78bfa',pct:30,desc:'전환 최적화 랜딩 + 카카오채널'},
+          {n:'카카오 비즈보드',i:'K',bg:'#FEE500',pct:20,desc:'카카오 내 신규 DB 확보'},
+          {n:'유튜브 트루뷰',i:'Y',bg:'#FF0000',pct:10,desc:'관심 타겟 노출 후 랜딩 유도'}
+        ],
+        flow:['SNS 광고 → 리드폼/랜딩','카카오채널 친구추가 → 재마케팅'],
+        tip:'리드폼 + 랜딩 A/B 테스트로 CPL 최적화'
+      },
+      large:{
+        media:[
+          {n:'메타 리드광고',i:'M',bg:'#1877F2',pct:30,desc:'대규모 리드폼 운영'},
+          {n:'네이버 검색',i:'N',bg:'#03C75A',pct:25,desc:'구매의향 키워드 → 랜딩 DB 수집'},
+          {n:'랜딩페이지 연동',i:'L',bg:'#a78bfa',pct:20,desc:'전환 최적화 랜딩 멀티 운영'},
+          {n:'카카오 비즈보드',i:'K',bg:'#FEE500',pct:15,desc:'카카오 전 지면 DB 확보'},
+          {n:'유튜브 광고',i:'Y',bg:'#FF0000',pct:10,desc:'인지 → 랜딩 유입 연계'}
+        ],
+        flow:['검색+SNS 전방위 노출 → 랜딩/리드폼','카카오·유튜브 추가 DB 확보'],
+        tip:'채널별 CPL 비교해 예산을 효율 높은 채널에 집중 배분'
+      }
+    },
+    branding:{
+      small:{
+        media:[
+          {n:'인스타그램 피드',i:'I',bg:'#E1306C',pct:70,desc:'비주얼 강조 피드·릴스 — 소예산 브랜딩 최적'},
+          {n:'네이버 블로그·콘텐츠',i:'N',bg:'#03C75A',pct:30,desc:'검색 유입 브랜드 인지 콘텐츠'}
+        ],
+        flow:['인스타 릴스 노출 → 팔로워 증가','블로그 콘텐츠 검색 유입'],
+        tip:'소예산 브랜딩은 인스타 집중. 팔로워·저장 수 KPI'
+      },
+      mid:{
+        media:[
+          {n:'유튜브 광고',i:'Y',bg:'#FF0000',pct:40,desc:'6초~30초 브랜드 스토리 반복 노출'},
+          {n:'인스타그램 피드',i:'I',bg:'#E1306C',pct:35,desc:'피드·릴스 비주얼 브랜딩'},
+          {n:'네이버 브랜드검색',i:'N',bg:'#03C75A',pct:15,desc:'브랜드명 검색 시 상단 독점'},
+          {n:'카카오 디스플레이',i:'K',bg:'#FEE500',pct:10,desc:'광범위 노출 인지도 확대'}
+        ],
+        flow:['유튜브·인스타 반복 노출 → 인지','브랜드검색 유입 → 공식몰 방문'],
+        tip:'일관된 비주얼 아이덴티티로 3회 이상 반복 노출'
+      },
+      large:{
+        media:[
+          {n:'유튜브 광고',i:'Y',bg:'#FF0000',pct:35,desc:'대규모 장편+범퍼 복합 운영'},
+          {n:'인스타그램 피드',i:'I',bg:'#E1306C',pct:25,desc:'피드·릴스·스토리 전 지면'},
+          {n:'네이버 브랜드검색',i:'N',bg:'#03C75A',pct:15,desc:'브랜드 검색 완전 독점'},
+          {n:'카카오 디스플레이',i:'K',bg:'#FEE500',pct:15,desc:'카카오 전 지면 대규모 노출'},
+          {n:'디지털 OOH·언론',i:'O',bg:'#555',pct:10,desc:'옥외광고·언론PR 연계 오프라인 확장'}
+        ],
+        flow:['유튜브·인스타·카카오 전방위 노출','브랜드검색+OOH 오프라인 연계'],
+        tip:'대예산은 온·오프라인 통합 캠페인으로 최대 인지도 확보'
+      }
+    },
+    app:{
+      small:{
+        media:[
+          {n:'메타 앱설치',i:'M',bg:'#1877F2',pct:70,desc:'CPI 최적화 앱설치 — 소예산 최효율'},
+          {n:'카카오 앱설치',i:'K',bg:'#FEE500',pct:30,desc:'카카오 생태계 앱 설치 보조'}
+        ],
+        flow:['메타 앱설치 광고 → 스토어 이동','카카오 보조 → 설치 확대'],
+        tip:'소예산 앱설치는 메타 단일 집중. CPI 목표치 설정 필수'
+      },
+      mid:{
+        media:[
+          {n:'메타 앱설치',i:'M',bg:'#1877F2',pct:40,desc:'인스타·페북 CPI 최적화'},
+          {n:'유튜브 앱캠페인',i:'Y',bg:'#FF0000',pct:30,desc:'구글 UAC 자동 최적화'},
+          {n:'카카오 앱설치',i:'K',bg:'#FEE500',pct:20,desc:'카카오 앱설치 광고'},
+          {n:'애플 서치애즈',i:'A',bg:'#555',pct:10,desc:'앱스토어 검색 상단 노출'}
+        ],
+        flow:['메타+유튜브 노출 → 스토어 이동','카카오+서치애즈 보완'],
+        tip:'설치 후 D1/D7 리텐션 캠페인 반드시 병행'
+      },
+      large:{
+        media:[
+          {n:'메타 앱설치',i:'M',bg:'#1877F2',pct:30,desc:'대규모 CPI 최적화 운영'},
+          {n:'유튜브 앱캠페인',i:'Y',bg:'#FF0000',pct:25,desc:'구글 UAC 전체 인벤토리'},
+          {n:'카카오 앱설치',i:'K',bg:'#FEE500',pct:20,desc:'카카오 전 지면 앱설치'},
+          {n:'애플 서치애즈',i:'A',bg:'#555',pct:15,desc:'iOS 앱스토어 검색 독점'},
+          {n:'네이버 앱광고',i:'N',bg:'#03C75A',pct:10,desc:'네이버 생태계 앱 설치'}
+        ],
+        flow:['전 채널 동시 노출 → 스토어 유입','리인게이지먼트 캠페인 병행'],
+        tip:'대예산은 OS별(iOS/AOS) 분리 운영으로 CPI 최적화'
+      }
+    },
+    retarget:{
+      small:{
+        media:[
+          {n:'메타 리타겟',i:'M',bg:'#1877F2',pct:70,desc:'방문자·장바구니 이탈 재노출 — 소예산 최효율'},
+          {n:'카카오 알림톡',i:'K',bg:'#FEE500',pct:30,desc:'기존 고객 무료 재마케팅'}
+        ],
+        flow:['픽셀 수집 → 메타 리타겟','카카오 알림톡 → 재구매 유도'],
+        tip:'소예산 리타겟은 메타+알림톡만. 신규 유입 예산 투입 금지'
+      },
+      mid:{
+        media:[
+          {n:'메타 리타겟',i:'M',bg:'#1877F2',pct:35,desc:'방문·장바구니 이탈 재노출'},
+          {n:'카카오 알림톡',i:'K',bg:'#FEE500',pct:30,desc:'기존 고객 맞춤 재구매 유도'},
+          {n:'네이버 GFA 리타겟',i:'N',bg:'#03C75A',pct:20,desc:'네이버 쇼핑 이탈자 재노출'},
+          {n:'CRM 이메일',i:'E',bg:'#666',pct:15,desc:'세그먼트별 개인화 메시지'}
+        ],
+        flow:['방문 데이터 → 세그먼트 분류','채널별 맞춤 소재 리타겟'],
+        tip:'세그먼트 세분화(장바구니/구매/VIP)로 소재 개인화'
+      },
+      large:{
+        media:[
+          {n:'메타 리타겟',i:'M',bg:'#1877F2',pct:25,desc:'다이나믹 상품광고 대규모 운영'},
+          {n:'카카오 알림톡',i:'K',bg:'#FEE500',pct:25,desc:'구매 주기별 타이밍 알림'},
+          {n:'네이버 GFA 리타겟',i:'N',bg:'#03C75A',pct:20,desc:'네이버 전 지면 리타겟'},
+          {n:'CRM 이메일',i:'E',bg:'#666',pct:15,desc:'AI 개인화 메시지 자동화'},
+          {n:'유튜브 리마케팅',i:'Y',bg:'#FF0000',pct:15,desc:'영상 리마케팅으로 브랜드 재환기'}
+        ],
+        flow:['전 채널 통합 데이터 → 고도화 세그먼트','채널 시너지 리타겟 → 재구매'],
+        tip:'대예산은 구매 주기 분석 기반 자동화 CRM 구축 병행'
+      }
+    }
+  };
+
+  let html=`<div style="font-size:11px;color:var(--muted);margin-bottom:12px;padding:8px 12px;background:var(--surface2);border-radius:8px">
+    📌 예산 규모: <strong style="color:var(--accent)">${scaleLabel}</strong> 기준 매체 추천
+  </div>`;
+
+  selGoals.forEach(g=>{
+    const adj=SCALE_ADJUST[g][scale];
+    const baseTitle=MP[g].title;
+    html+=`<div class="card card-accent" style="margin-bottom:16px">
+      <div class="card-title" style="color:var(--accent)">목표: ${baseTitle} — ${scaleLabel} 매체 믹스</div>`;
+    adj.media.forEach(m=>{
+      const tc=m.bg==='#FEE500'?'#333':'#fff';
+      html+=`<div class="media-item">
+        <div class="media-icon" style="background:${m.bg};color:${tc}">${m.i}</div>
+        <div class="media-info">
+          <div class="media-name">${m.n}</div>
+          <div class="media-desc">${m.desc}</div>
+          <div class="bar-wrap"><div class="bar-fill" style="width:${m.pct}%;background:${m.bg}"></div></div>
+        </div>
+        <div class="media-pct">${m.pct}%</div>
+      </div>`;
+    });
+    html+=`<div class="flow-box">
+      <div class="flow-title">운영 플로우</div>
+      ${adj.flow.map(f=>`<div class="flow-step">${f}</div>`).join('')}
+      <div class="tip-box"><span>💡 </span>${adj.tip}</div>
+    </div></div>`;
+  });
+
+  document.getElementById('media-out').innerHTML=html;
+}
+
+function calcFC(){
+  const budget=parseFloat(document.getElementById('fc-budget').value)||0;
+  const media=document.getElementById('fc-media').value;
+  const price=parseFloat(document.getElementById('fc-price').value)||0;
+  const cat=document.getElementById('fc-cat').value;
+  if(!budget||!price){document.getElementById('fc-out').innerHTML='';return;}
+  const b=BM[cat]||BM.other;
+  const budgetWon=budget*10000;
+  const ctr=b.ctr[media],cvr=b.cvr[media],cpc=b.cpc[media];
+  const clicks=Math.round(budgetWon/cpc);
+  const impressions=Math.round(clicks/(ctr/100));
+  const conversions=Math.round(clicks*(cvr/100));
+  const revenue=Math.round(conversions*price);
+  const roas=(revenue/budgetWon).toFixed(2);
+  const cpa=conversions>0?Math.round(budgetWon/conversions):0;
+  document.getElementById('fc-out').innerHTML=`
+    <div class="metrics-grid">
+      <div class="metric"><div class="metric-val">${impressions.toLocaleString()}</div><div class="metric-lbl">예상 노출수</div></div>
+      <div class="metric"><div class="metric-val">${clicks.toLocaleString()}</div><div class="metric-lbl">예상 클릭수</div></div>
+      <div class="metric"><div class="metric-val">${ctr.toFixed(1)}%</div><div class="metric-lbl">예상 CTR</div></div>
+      <div class="metric"><div class="metric-val">${conversions.toLocaleString()}</div><div class="metric-lbl">예상 전환수</div></div>
+    </div>
+    <div class="metrics-grid">
+      <div class="metric"><div class="metric-val">${(revenue/10000).toFixed(0)}만원</div><div class="metric-lbl">예상 전환 매출</div></div>
+      <div class="metric"><div class="metric-val">${roas}</div><div class="metric-lbl">예상 ROAS</div></div>
+      <div class="metric"><div class="metric-val">${cpc.toLocaleString()}원</div><div class="metric-lbl">업종 평균 CPC</div></div>
+      <div class="metric"><div class="metric-val">${cpa.toLocaleString()}원</div><div class="metric-lbl">예상 CPA</div></div>
+    </div>
+    <p style="font-size:11px;color:var(--muted);padding:10px;background:var(--surface2);border-radius:8px;line-height:1.7">※ 업종 평균 벤치마크 기반 추정치입니다. 실제 성과는 소재 품질, 랜딩페이지 UX, 시즌, 경쟁 강도에 따라 달라질 수 있습니다.</p>`;
+}
+
+function genCompPrompt(){
+  const names=[
+    document.getElementById('comp-input-1').value.trim(),
+    document.getElementById('comp-input-2').value.trim(),
+    document.getElementById('comp-input-3').value.trim()
+  ].filter(n=>n);
+  const industry=document.getElementById('comp-industry-ai').value;
+  const out=document.getElementById('comp-ai-out');
+
+  if(!names.length){
+    out.innerHTML='<div style="font-size:13px;color:#ff9970">경쟁사 이름을 최소 1개 이상 입력해주세요.</div>';
+    return;
+  }
+
+  const prompt=`당신은 한국 디지털 광고 전략 전문가입니다. 아래 경쟁사들의 광고 전략을 분석해주세요.
+${industry?'업종: '+industry:''}
+분석 대상: ${names.join(', ')}
+
+각 업체별로 아래 항목을 분석해주세요:
+1. 주력 광고 매체 (네이버 검색/메타/유튜브/카카오/TV 등)
+2. 핵심 광고 소구점 (가격/품질/감성/후기/전문성 등)
+3. 주요 타겟 고객층
+4. 예상 광고 예산 규모 (소규모/중간/대규모)
+5. 광고 전략의 강점과 약점
+
+마지막에 이 경쟁사들 대비 우리 브랜드가 차별화할 수 있는 광고 전략 방향을 제안해주세요.
+한국 디지털 광고 시장 기준으로 구체적으로 작성해주세요.`;
+
+  out.innerHTML=`
+    <div style="background:#0d1117;border:1px solid rgba(100,150,255,.3);border-radius:var(--radius);padding:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div style="font-size:12px;color:#7ba7ff;font-weight:700">📋 아래 프롬프트를 복사해서 AI에 붙여넣으세요</div>
+        <button onclick="copyPrompt()" style="padding:6px 14px;font-size:12px;background:#7ba7ff;color:#0d0d0d;border:none;border-radius:6px;cursor:pointer;font-weight:700;font-family:'Noto Sans KR',sans-serif">복사</button>
+      </div>
+      <div id="comp-prompt-box" style="background:#080c10;border:1px solid #1a2040;border-radius:8px;padding:12px;font-size:12px;color:#bbb;line-height:1.9;white-space:pre-wrap;max-height:260px;overflow-y:auto">${prompt}</div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        <a href="https://claude.ai" target="_blank" style="padding:7px 16px;font-size:12px;background:#e8ff4a;color:#0d0d0d;border-radius:6px;text-decoration:none;font-weight:700">Claude.ai 열기 →</a>
+        <a href="https://chatgpt.com" target="_blank" style="padding:7px 16px;font-size:12px;background:#19c37d;color:#0d0d0d;border-radius:6px;text-decoration:none;font-weight:700">ChatGPT 열기 →</a>
+        <a href="https://gemini.google.com" target="_blank" style="padding:7px 16px;font-size:12px;background:#4285f4;color:#fff;border-radius:6px;text-decoration:none;font-weight:700">Gemini 열기 →</a>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-top:10px">① 복사 → ② 위 버튼으로 AI 사이트 열기 → ③ 채팅창에 붙여넣기 → ④ 분석 결과 확인</div>
+    </div>`;
+}
+
+function copyPrompt(){
+  const el=document.getElementById('comp-prompt-box');
+  if(!el) return;
+  navigator.clipboard.writeText(el.innerText).then(()=>{
+    const btn=event.target;
+    btn.textContent='복사됨!';btn.style.background='#4ade80';
+    setTimeout(()=>{btn.textContent='복사';btn.style.background='#7ba7ff';},2000);
+  }).catch(()=>{
+    const r=document.createRange();r.selectNode(el);
+    window.getSelection().removeAllRanges();window.getSelection().addRange(r);
+    document.execCommand('copy');
+  });
+}
+</script>
+</body>
+</html>
